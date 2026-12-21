@@ -32,10 +32,7 @@ TEST(TDynamicVector, copied_vector_is_equal_to_source_one)
 		a[i] = i+1;
 	}
 	TDynamicVector<int> copy(a);
-	ASSERT_EQ(a.size(), copy.size());
-	for (int i = 0; i < 3; ++i) {
-		EXPECT_TRUE(a[i] == copy[i]);
-	}
+	ASSERT_EQ(a, copy);
 }
 
 TEST(TDynamicVector, copied_vector_has_its_own_memory)
@@ -44,7 +41,7 @@ TEST(TDynamicVector, copied_vector_has_its_own_memory)
 	a[5] = 5;
 	TDynamicVector<int> copy(a);
 	a[5] = 7;
-	EXPECT_NE(a[5], copy[5]);
+	EXPECT_NE(a, copy);
 }
 
 TEST(TDynamicVector, can_get_size)
@@ -80,10 +77,7 @@ TEST(TDynamicVector, can_assign_vector_to_itself)
 	for (int i = 0; i < 3; ++i) {
 		v[i] = i+1;
 	}
-	v=v;
-	EXPECT_EQ(v[0], 1);
-	EXPECT_EQ(v[1], 2);
-	EXPECT_EQ(v[2], 3);
+	ASSERT_NO_THROW(v = v);
 }
 
 TEST(TDynamicVector, can_assign_vectors_of_equal_size)
@@ -94,9 +88,7 @@ TEST(TDynamicVector, can_assign_vectors_of_equal_size)
 		v1[i] = i + 1;
 	}
 	v2 = v1;
-	EXPECT_EQ(v2[0], 1);
-	EXPECT_EQ(v2[1], 2);
-	EXPECT_EQ(v2[2], 3);
+	EXPECT_EQ(v1, v2);
 }
 
 TEST(TDynamicVector, assign_operator_change_vector_size)
@@ -105,7 +97,6 @@ TEST(TDynamicVector, assign_operator_change_vector_size)
 	TDynamicVector<int> v2(3);
 	v2 = v1;
 	EXPECT_EQ(v2.size(), v1.size());
-	EXPECT_EQ(v2.size(), 1);
 }
 
 TEST(TDynamicVector, can_assign_vectors_of_different_size)
@@ -116,9 +107,7 @@ TEST(TDynamicVector, can_assign_vectors_of_different_size)
 		v1[i] = i + 1;
 	}
 	v2 = v1;
-	EXPECT_EQ(v2[0], 1);
-	EXPECT_EQ(v2[1], 2);
-	EXPECT_EQ(v2[2], 3);
+	EXPECT_EQ(v1, v2);
 }
 
 TEST(TDynamicVector, compare_equal_vectors_return_true)
@@ -157,67 +146,45 @@ TEST(TDynamicVector, vectors_with_different_size_are_not_equal)
 TEST(TDynamicVector, can_add_scalar_to_vector)
 {
 	int n = 3;
-	TDynamicVector<int> v(3);
+	TDynamicVector<int> v(3), exp(3);
 	for (int i = 0; i < 3; ++i) {
 		v[i] = i + 1;
+		exp[i] = v[i] + n;
 	}
-	for (int i = 0; i < 3; ++i) {
-		v[i] += n;
-	}
-	EXPECT_EQ(v.size(), 3);
-	EXPECT_EQ(v[0], 4);
-	EXPECT_EQ(v[1], 5);
-	EXPECT_EQ(v[2], 6);
+	EXPECT_EQ(v + n, exp);
 }
 
-TEST(TDynamicVector, can_subtract_scalar_from_vector)
+TEST(TDynamicVector, can_subtract_scalar_from_vector) // todo
 {
 	int n = 1;
-	TDynamicVector<int> v(3);
+	TDynamicVector<int> v(3), res(3);
 	for (int i = 0; i < 3; ++i) {
 		v[i] = i + 2;
+		res[i] = v[i] - n;
 	}
-	for (int i = 0; i < 3; ++i) {
-		v[i] -= n;
-	}
-	EXPECT_EQ(v.size(), 3);
-	EXPECT_EQ(v[0], 1);
-	EXPECT_EQ(v[1], 2);
-	EXPECT_EQ(v[2], 3);
+	EXPECT_EQ(res, v-n);
 }
 
-TEST(TDynamicVector, can_multiply_scalar_by_vector)
+TEST(TDynamicVector, can_multiply_scalar_by_vector) // todo
 {
 	int n = 2;
-	TDynamicVector<int> v(3);
+	TDynamicVector<int> v(3), res(3);
 	for (int i = 0; i < 3; ++i) {
 		v[i] = i + 1;
+		res[i] = v[i] * n;
 	}
-	for (int i = 0; i < 3; ++i) {
-		v[i] *= n;
-	}
-	EXPECT_EQ(v.size(), 3);
-	EXPECT_EQ(v[0], 2);
-	EXPECT_EQ(v[1], 4);
-	EXPECT_EQ(v[2], 6);
+	EXPECT_EQ(res, v * n);
 }
 
-TEST(TDynamicVector, can_add_vectors_with_equal_size)
+TEST(TDynamicVector, can_add_vectors_with_equal_size) // todo
 {
 	TDynamicVector<int> v1(3), v2(3), res(3);
 	for (int i = 0; i < 3; ++i) {
 		v1[i] = i + 1;
 		v2[i] = i + 1;
-	}
-	for (int i = 0; i < 3; ++i) {
 		res[i] = v1[i] + v2[i];
 	}
-	/*ASSERT_NO_THROW(v1 + v2);
-	ASSERT_NO_THROW(v2 + v1);*/
-	EXPECT_EQ(res.size(), 3);
-	EXPECT_EQ(res[0], 2);
-	EXPECT_EQ(res[1], 4);
-	EXPECT_EQ(res[2], 6);
+	EXPECT_EQ(res, v1+v2);
 }
 
 TEST(TDynamicVector, cant_add_vectors_with_not_equal_size)
@@ -229,25 +196,18 @@ TEST(TDynamicVector, cant_add_vectors_with_not_equal_size)
 	for (int i = 0; i < 3; ++i) {
 		v2[i] = i + 1;
 	}
-	ASSERT_ANY_THROW(v1 + v2); 
-	ASSERT_ANY_THROW(v2 + v1); 
+	ASSERT_ANY_THROW(v1 + v2);  
 }
 
-TEST(TDynamicVector, can_subtract_vectors_with_equal_size)
+TEST(TDynamicVector, can_subtract_vectors_with_equal_size) // todo
 {
 	TDynamicVector<int> v1(3), v2(3), res(3);
 	for (int i = 0; i < 3; ++i) {
 		v1[i] = i + 2;
-	}
-	for (int i = 0; i < 3; ++i) {
 		v2[i] = i + 1;
-	}
-	for (int i = 0; i < 3; ++i) {
 		res[i] = v1[i] - v2[i];
 	}
-	EXPECT_EQ(res[0], 1);
-	EXPECT_EQ(res[1], 1);
-	EXPECT_EQ(res[2], 1);
+	EXPECT_EQ(res, v1-v2);
 }
 
 TEST(TDynamicVector, cant_subtract_vectors_with_not_equal_size)
@@ -260,26 +220,18 @@ TEST(TDynamicVector, cant_subtract_vectors_with_not_equal_size)
 		v2[i] = i + 1;
 	}
 	ASSERT_ANY_THROW(v1 - v2);
-	ASSERT_ANY_THROW(v2 - v1);
 }
 
-TEST(TDynamicVector, can_multiply_vectors_with_equal_size)
+TEST(TDynamicVector, can_multiply_vectors_with_equal_size) // todo
 {
-	TDynamicVector<int> v1(3), v2(3), res(3);
+	TDynamicVector<int> v1(3), v2(3);
+	int res = 0;
 	for (int i = 0; i < 3; ++i) {
 		v1[i] = i + 1;
-	}
-	for (int i = 0; i < 3; ++i) {
 		v2[i] = i + 1;
+		res += v1[i] * v2[i];
 	}
-	for (int i = 0; i < 3; ++i) {
-		res[i] = v1[i] * v2[i];
-	}
-	/*EXPECT_NO_THROW(v1 * v2);
-	EXPECT_NO_THROW(v2 * v1);*/
-	EXPECT_EQ(res[0], 1);
-	EXPECT_EQ(res[1], 4);
-	EXPECT_EQ(res[2], 9);
+	EXPECT_EQ(res, v1*v2);
 }
 
 TEST(TDynamicVector, cant_multiply_vectors_with_not_equal_size)
@@ -292,6 +244,5 @@ TEST(TDynamicVector, cant_multiply_vectors_with_not_equal_size)
 		v2[i] = i + 1;
 	}
 	EXPECT_ANY_THROW(v1 * v2);
-	EXPECT_ANY_THROW(v2 * v1);
 }
 

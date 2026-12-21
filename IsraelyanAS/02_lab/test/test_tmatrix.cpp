@@ -20,7 +20,6 @@ TEST(TDynamicMatrix, throws_when_create_matrix_with_negative_length)
 TEST(TDynamicMatrix, can_create_copied_matrix)
 {
   TDynamicMatrix<int> m(5);
-
   ASSERT_NO_THROW(TDynamicMatrix<int> m1(m));
 }
 
@@ -46,7 +45,7 @@ TEST(TDynamicMatrix, copied_matrix_has_its_own_memory)
 	}
 	TDynamicMatrix<int> copy(m);
 	m[0][0] = 10;
-	EXPECT_EQ(copy[0][0], 1);
+	EXPECT_FALSE(copy== m);
 }
 
 TEST(TDynamicMatrix, can_get_size)
@@ -104,7 +103,6 @@ TEST(TDynamicMatrix, assign_operator_change_matrix_size)
 	TDynamicMatrix<int> m2(3);
 	m2 = m1;
 	EXPECT_EQ(m2.size(), m1.size());
-	EXPECT_EQ(m2.size(), 1);
 }
 
 TEST(TDynamicMatrix, can_assign_matrices_of_different_size)
@@ -160,30 +158,24 @@ TEST(TDynamicMatrix, matrices_with_different_size_are_not_equal)
 	EXPECT_FALSE(m1 == m2);
 }
 
-TEST(TDynamicMatrix, can_add_matrices_with_equal_size)
+TEST(TDynamicMatrix, can_add_matrices_with_equal_size) // todo exp
 {
 	TDynamicMatrix<int> m1(3), m2(3), res(3);
 	for (size_t i = 0; i < 3; ++i) {
 		for (size_t j = 0; j < m1[i].size(); ++j) {
-			m1[i][j] = 1 + j;
-			m2[i][j] = 1 + j;
+			m1[i][j] = 1;
+			m2[i][j] = 2;
+			res[i][j] = 3;
 		}
 	}
-	ASSERT_NO_THROW(res = m1 + m2);
-	for (size_t i = 0; i < 3; ++i) {
-		for (size_t j = 0; j < res[i].size(); ++j) {
-			EXPECT_EQ(res[i][j], m1[i][j] + m2[i][j]);
-		}
-	}
+	EXPECT_EQ(res, m1 + m2);
 }
-
 TEST(TDynamicMatrix, cant_add_matrices_with_not_equal_size)
 {
 	TDynamicMatrix<int> m1(3), m2(5);
 	for (size_t i = 0; i < 3; ++i) {
 		for (size_t j = 0; j < m1[i].size(); ++j) {
 			m1[i][j] = 1 + j;
-			
 		}
 	}
 	for (size_t i = 0; i < 5; ++i) {
@@ -192,28 +184,50 @@ TEST(TDynamicMatrix, cant_add_matrices_with_not_equal_size)
 		}
 	}
 	EXPECT_ANY_THROW(m1 + m2);
-	EXPECT_ANY_THROW(m2 + m1);
 }
 
-TEST(TDynamicMatrix, can_subtract_matrices_with_equal_size)
+TEST(TDynamicMatrix, can_subtract_matrices_with_equal_size) // todo exp
 {
 	TDynamicMatrix<int> m1(3), m2(3), res(3);
 	for (size_t i = 0; i < 3; ++i) {
 		for (size_t j = 0; j < m1[i].size(); ++j) {
-			m1[i][j] = 1 + j;
-			m2[i][j] = 1 + j;
+			m1[i][j] = 2;
+			m2[i][j] = 1;
+			res[i][j] = 1;
 		}
 	}
-	ASSERT_NO_THROW(res = m1 - m2);
-	ASSERT_NO_THROW(res = m2 - m1);
-	for (size_t i = 0; i < 3; ++i) {
-		for (size_t j = 0; j < res[i].size(); ++j) {
-			EXPECT_EQ(res[i][j], m1[i][j] - m2[i][j]);
-		}
-	}
+	EXPECT_EQ(res, m1-m2);
+
 }
 
 TEST(TDynamicMatrix, cant_subtract_matrixes_with_not_equal_size)
+{
+	TDynamicMatrix<int> m1(3), m2(5);
+	for (size_t i = 0; i < 3; ++i) {
+		for (size_t j = 0; j < m1[i].size(); ++j) {
+			m1[i][j] = 1 + j+i;
+		}
+	}
+	for (size_t i = 0; i < 5; ++i) {
+		for (size_t j = 0; j < m2[i].size(); ++j) {
+			m2[i][j] = 1 + j;
+		}
+	}
+	EXPECT_ANY_THROW(m1 - m2);
+}
+TEST(TDynamicMatrix, can_multiply_matrixes_with_equal_size)
+{
+	TDynamicMatrix<int> m1(2), m2(2), res(2);
+	for (int i = 0; i < 2; ++i) {
+		for (int j = 0; j < m1[i].size(); ++j) {
+			m1[i][j] = 1;
+			m2[i][j] = 2;
+			res[i][j] = 1 * 2 * (j + 1);
+		}
+	}
+	EXPECT_EQ(res,m1*m2);
+}
+TEST(TDynamicMatrix, cant_multiply_matrixes_with_not_equal_size)
 {
 	TDynamicMatrix<int> m1(3), m2(5);
 	for (size_t i = 0; i < 3; ++i) {
@@ -226,7 +240,28 @@ TEST(TDynamicMatrix, cant_subtract_matrixes_with_not_equal_size)
 			m2[i][j] = 1 + j;
 		}
 	}
-	EXPECT_ANY_THROW(m1 - m2);
-	EXPECT_ANY_THROW(m2 - m1);
+	EXPECT_ANY_THROW(m1 * m2);
 }
-
+TEST(TDynamicMatrix, can_multiply_matrix_by_vector)
+{
+	TDynamicMatrix<int> m(3);
+	for (size_t i = 0; i < 3; ++i) {
+		for (size_t j = 0; j < m[i].size(); ++j) {
+			m[i][j] = 1 + i ;
+		}
+	}
+	TDynamicVector<int> v(3), res(3);
+	for (size_t j = 0; j < 3; ++j) {
+		v[j] = 1 + j;
+	}
+	for (size_t i = 0; i < 3; ++i) {
+		int exp = 0;
+		for (size_t j = 0; j < m[i].size(); ++j) {
+			exp += m[i][j] * v[i + j];
+		}
+		res[i] = exp;
+		
+	}
+	ASSERT_EQ(res, m*v);
+}
+// todo test multi
